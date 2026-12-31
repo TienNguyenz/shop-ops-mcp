@@ -33,12 +33,13 @@ def read_chunks() -> list[tuple[str, str, str, str]]:
 def main() -> dict[str, int]:
     rnd = random.Random(2026)
     chunks = read_chunks()
+    vectors = embed([f"{d}. {h}. {b}" for _, d, h, b in chunks])
     with writer() as conn:
         conn.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
         register_vector(conn)
         cur = conn.cursor()
         cur.executemany("INSERT INTO doc_chunks (id, doc, heading, content, norm, embedding) VALUES (%s,%s,%s,%s,%s,%s)",
-                        [(i, d, h, b, normalize(f"{d} {h} {b}"), Vector(embed(f"{d} {h} {h} {b}"))) for i, d, h, b in chunks])
+                        [(i, d, h, b, normalize(f"{d} {h} {b}"), Vector(v)) for (i, d, h, b), v in zip(chunks, vectors)])
         cur.executemany("INSERT INTO stores VALUES (%s,%s,%s)", STORES)
         cur.executemany("INSERT INTO products VALUES (%s,%s,%s,%s,%s)", [(s, n, normalize(n), c, p) for s, n, c, p in PRODUCTS])
         cur.executemany("INSERT INTO stock VALUES (%s,%s,%s)",

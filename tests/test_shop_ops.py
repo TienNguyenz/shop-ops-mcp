@@ -6,7 +6,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from shop_ops import db, seed, server
-from shop_ops.text import embed, normalize, tokens
+from shop_ops.text import DIM, embed, normalize, tokens
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -22,7 +22,13 @@ async def call(tool, **args):
 def test_normalize_vietnamese():
     assert normalize("Đổi TRẢ, Quà!") == "doi tra qua"
     assert tokens("phí ship") == tokens("phi ship")
-    assert not any(embed("???"))
+    assert tokens("???") == []
+
+
+def test_embedding_understands_synonyms():
+    q, near, far = embed(["mua bao nhiêu thì được freeship", "Miễn phí vận chuyển cho đơn từ 500.000 đồng", "Giặt váy bằng nước lạnh"])
+    assert len(q) == DIM
+    assert sum(a * b for a, b in zip(q, near)) > sum(a * b for a, b in zip(q, far))
 
 
 async def test_tools_are_read_only():

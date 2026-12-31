@@ -6,9 +6,11 @@ from pgvector import Vector
 from .text import embed, tokens
 
 Mode = Literal["keyword", "vector", "hybrid"]
-RRF_K = 60
-# Dưới mức này coi như tài liệu không nói tới. Chọn trên tập dev trong eval/, không chọn trên tập test.
-MIN_SIMILARITY = 0.16
+# Hai số dưới chọn trên tập dev trong eval/, không chọn trên tập test.
+RRF_K = 5  # từ 2 đến 10 cho kết quả như nhau; 60 (mức hay dùng) thì quá phẳng với 27 đoạn, đoạn nhiễu dễ chen lên
+# Chỉ chặn câu lạc đề hẳn. Câu ngoài tài liệu có điểm tới 0,66, cao hơn nhiều câu có đáp án, nên không ngưỡng nào tách được
+# hai nhóm; agent phải tự đọc đoạn văn xem có trả lời đúng câu hỏi không.
+MIN_SIMILARITY = 0.25
 
 
 def _keyword(conn, query: str, n: int) -> list[str]:
@@ -22,20 +24,25 @@ def _keyword(conn, query: str, n: int) -> list[str]:
 
 
 def _vector(conn, query: str, n: int) -> list[tuple[str, float]]:
-    v = embed(query)
-    if not any(v):
+    if not tokens(query):  # chỉ có ký hiệu hoặc từ đệm
         return []
+    v = Vector(embed([query])[0])
     rows = conn.execute("SELECT id, 1 - (embedding <=> %s) AS sim FROM doc_chunks ORDER BY embedding <=> %s, id LIMIT %s",
-                        (Vector(v), Vector(v), n)).fetchall()
+                        (v, v, n)).fetchall()
     return [(r["id"], float(r["sim"])) for r in rows]
 
 
 def search(conn, query: str, k: int = 3, mode: Mode = "hybrid", min_similarity: float = MIN_SIMILARITY) -> list[dict]:
-    vec = _vector(conn, query, 20)
-    if not vec or vec[0][1] < min_similarity:
-        return []
-    ranked = {"keyword": lambda: [_keyword(conn, query, 20)], "vector": lambda: [[i for i, _ in vec]],
-              "hybrid": lambda: [_keyword(conn, query, 20), [i for i, _ in vec]]}[mode]()
+    if mode == "hybrid" and query.isascii():
+        mode = "keyword"  # gõ không dấu: model gần như không hiểu, còn tìm từ khoá đã bỏ dấu sẵn cả hai bên
+    ranked = []
+    if mode != "keyword":
+        vec = _vector(conn, query, 20)
+        if not vec or vec[0][1] < min_similarity:
+            return []
+        ranked.append([i for i, _ in vec])
+    if mode != "vector":
+        ranked.append(_keyword(conn, query, 20))
     score: dict[str, float] = {}
     for ids in ranked:
         for pos, i in enumerate(ids):

@@ -18,7 +18,8 @@ READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 
 mcp = FastMCP("shop-ops", instructions=(
     "Trợ lý cho nhân viên shop thời trang. Câu hỏi về quy định: gọi search_policy và ghi id nguồn trong câu trả lời. "
-    "found=false nghĩa là tài liệu không nói tới, hãy nói là không có thông tin, đừng đoán. "
+    "search_policy trả về các đoạn GẦN NGHĨA nhất, chưa chắc trả lời đúng câu hỏi. Nếu found=false hoặc không đoạn nào nói thẳng "
+    "tới điều được hỏi thì nói là tài liệu không có thông tin, đừng suy ra từ đoạn gần giống. "
     "Số tồn kho và doanh thu phải lấy từ tool, không tự ước lượng."))
 
 

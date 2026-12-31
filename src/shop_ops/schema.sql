@@ -9,7 +9,7 @@ CREATE TABLE doc_chunks (
     content   text NOT NULL,
     norm      text NOT NULL,             -- chữ thường, bỏ dấu, dùng cho tìm từ khoá
     tsv       tsvector GENERATED ALWAYS AS (to_tsvector('simple', norm)) STORED,
-    embedding vector(1024) NOT NULL
+    embedding vector(384) NOT NULL
 );
 CREATE INDEX ON doc_chunks USING gin (tsv);
 
