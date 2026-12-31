@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "shop-ops": { "command": "uv", "args": ["run", "python", "-m", "shop_ops.server"] }
+  }
+}
