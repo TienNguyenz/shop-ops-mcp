@@ -33,7 +33,7 @@ Muốn chạy qua HTTP: `uv run uvicorn shop_ops.api:app --host 127.0.0.1 --port
 
 - **Từ khóa**: full-text của PostgreSQL trên chữ đã bỏ dấu.
 - **Theo nghĩa**: vector từ model `paraphrase-multilingual-MiniLM-L12-v2`, chạy trên máy bằng [fastembed](https://github.com/qdrant/fastembed), lưu trong pgvector.
-- Câu có dấu thì gộp hai danh sách bằng RRF. Câu gõ không dấu chỉ dùng từ khóa, vì model gần như không hiểu tiếng Việt không dấu (đúng 2/9 câu, từ khóa đúng 8/9).
+- Câu có dấu thì gộp hai danh sách bằng RRF. Câu gõ không dấu chỉ dùng từ khóa, vì model gần như không hiểu tiếng Việt không dấu (trên tập dev: đúng 2/9 câu, từ khóa đúng 8/9).
 
 ## Đúng tới đâu
 
